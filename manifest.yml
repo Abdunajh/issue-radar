@@ -1,0 +1,87 @@
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: Issue Radar
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: Issue Radar
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: issue-radar-mcp
+      name: "Issue Radar MCP"
+      tools:
+        - get-risky-issues
+        - explain-issue-score
+  action:
+    - key: get-risky-issues
+      name: Get risky issues
+      function: mcp-get-risky-issues
+      actionVerb: GET
+      description: |
+        Returns the highest-risk open Jira issues from Issue Radar's
+        transparent risk model, with scores, action lanes, and next
+        actions. Use when asked which issues are stuck or at risk.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: "Optional Jira project key (e.g. RADAR) to scope the scan; omit for all projects"
+        limit:
+          title: Limit
+          type: number
+          required: false
+          description: "Maximum number of risky issues to return (1-50, default 10)"
+    - key: explain-issue-score
+      name: Explain issue score
+      function: mcp-explain-issue-score
+      actionVerb: GET
+      description: |
+        Explains one Jira issue's Issue Radar risk score term by term,
+        with the worked arithmetic, what would move the score, and
+        the action plan. Use when asked why an issue is risky.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: "The Jira issue key to explain, e.g. RADAR-1"
+  function:
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: mcp-get-risky-issues
+      handler: mcp.getRiskyIssues
+    - key: mcp-explain-issue-score
+      handler: mcp.explainIssueScore
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/1616a442-5004-49bf-a510-a071b18f347d
+  rovo:
+    tag: radar
+    description: Scores open Jira issues by delivery risk and explains every score
+    keywords:
+      - issue-risk
+      - triage
+      - stale-issues
+permissions:
+  scopes:
+    - read:jira-work
