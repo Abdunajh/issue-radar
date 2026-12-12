@@ -90,8 +90,34 @@ function client(asApp) {
   return asApp ? api.asApp() : api.asUser();
 }
 
-async function requestJson(asApp, path, options) {
-  const res = await client(asApp).requestJira(route`${path}`, {
+// Forge's `route` tag only accepts a path whose static parts are
+// literal template text; interpolated values are treated as single
+// path segments (rejected if they contain `/`, `?`, …) or, after a
+// literal `?`, as query values (percent-encoded for us). Passing a
+// pre-built "path?query" string as one interpolation therefore
+// throws "Disallowing path manipulation attempt" at runtime — so
+// routes are built here with literal paths and only dynamic values
+// interpolated. A URLSearchParams interpolated in query position is
+// passed through already-encoded, keeping the exact query string
+// the REST API was verified with.
+export function searchRoute({ jql, fields, nextPageToken = null }) {
+  const params = new URLSearchParams({
+    jql,
+    fields,
+    expand: 'changelog',
+    maxResults: String(PAGE_SIZE),
+  });
+  if (nextPageToken) params.set('nextPageToken', nextPageToken);
+  return route`/rest/api/3/search/jql?${params}`;
+}
+
+export function issueRoute(issueKey, fields) {
+  const params = new URLSearchParams({ fields, expand: 'changelog' });
+  return route`/rest/api/3/issue/${issueKey}?${params}`;
+}
+
+async function requestJson(asApp, routeObj, options) {
+  const res = await client(asApp).requestJira(routeObj, {
     headers: { Accept: 'application/json' },
     ...options,
   });
@@ -115,15 +141,7 @@ export async function fetchOpenIssues({ projectKey = null, asApp = false } = {})
   let truncated = false;
 
   do {
-    const params = new URLSearchParams({
-      jql,
-      fields,
-      expand: 'changelog',
-      maxResults: String(PAGE_SIZE),
-    });
-    if (nextPageToken) params.set('nextPageToken', nextPageToken);
-
-    const data = await requestJson(asApp, `/rest/api/3/search/jql?${params.toString()}`);
+    const data = await requestJson(asApp, searchRoute({ jql, fields, nextPageToken }));
     for (const raw of data.issues || []) issues.push(normalizeIssue(raw));
     nextPageToken = data.nextPageToken || null;
     if (nextPageToken && issues.length >= MAX_ISSUES) truncated = true;
@@ -136,9 +154,6 @@ export async function fetchOpenIssues({ projectKey = null, asApp = false } = {})
 // issue panel, and the explain_issue_score MCP tool).
 export async function fetchIssue(issueKey, { asApp = false } = {}) {
   const fields = RADAR_FIELDS.join(',');
-  const data = await requestJson(
-    asApp,
-    `/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=${fields}&expand=changelog`
-  );
+  const data = await requestJson(asApp, issueRoute(issueKey, fields));
   return normalizeIssue(data);
 }
