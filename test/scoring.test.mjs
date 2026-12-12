@@ -1,4 +1,4 @@
-// Unit tests for the Issue Radar scoring model (src/lib/scoring.js).
+// Unit tests for the Issue Radar scoring model (src/lib/scoring.mjs).
 // Run: node --test test/
 // Fixtures use a fixed "now" so every expectation is deterministic.
 import { test } from 'node:test';
@@ -10,7 +10,7 @@ import {
   dueFactor,
   cadenceDaysForStatus,
   scoreBand,
-} from '../src/lib/scoring.js';
+} from '../src/lib/scoring.mjs';
 
 const NOW = new Date('2026-12-19T12:00:00Z');
 const isoDaysAgo = (days) => new Date(NOW.getTime() - days * 86400000).toISOString();

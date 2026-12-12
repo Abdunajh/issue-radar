@@ -5,8 +5,8 @@
 // plan. The issue key comes from the panel's extension context; a
 // payload override is accepted for testing.
 import Resolver from '@forge/resolver';
-import { fetchIssue } from '../lib/jira.js';
-import { computeIssue } from '../lib/scoring.js';
+import { fetchIssue } from '../lib/jira.mjs';
+import { computeIssue } from '../lib/scoring.mjs';
 
 const resolver = new Resolver();
 

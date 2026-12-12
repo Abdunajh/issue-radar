@@ -5,11 +5,11 @@
 // getIssueDetail: full score breakdown for one issue (detail drawer).
 //
 // Both read asUser(), so the board only ever shows issues the viewer
-// is allowed to see. Scoring itself lives in src/lib/scoring.js and
+// is allowed to see. Scoring itself lives in src/lib/scoring.mjs and
 // is shared verbatim with the unit tests and the MCP tools.
 import Resolver from '@forge/resolver';
-import { fetchOpenIssues, fetchIssue } from '../lib/jira.js';
-import { buildRadar, computeIssue } from '../lib/scoring.js';
+import { fetchOpenIssues, fetchIssue } from '../lib/jira.mjs';
+import { buildRadar, computeIssue } from '../lib/scoring.mjs';
 
 const resolver = new Resolver();
 

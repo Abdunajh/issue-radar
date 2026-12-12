@@ -10,8 +10,8 @@
 // permissions; we read asUser() when a user context exists and fall
 // back to asApp() (app-level read:jira-work scope, data limited to
 // the installed workspace) when it does not.
-import { fetchOpenIssues, fetchIssue } from './lib/jira.js';
-import { buildRadar, computeIssue } from './lib/scoring.js';
+import { fetchOpenIssues, fetchIssue } from './lib/jira.mjs';
+import { buildRadar, computeIssue } from './lib/scoring.mjs';
 
 async function withFallback(fn) {
   try {

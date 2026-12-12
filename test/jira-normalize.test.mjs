@@ -1,9 +1,9 @@
-// Unit tests for Jira response normalization (src/lib/jira.js).
+// Unit tests for Jira response normalization (src/lib/jira.mjs).
 // Fixtures mirror the live /search/jql response shape verified
 // against projectfreeaway.atlassian.net on 2026-12-11.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeIssue } from '../src/lib/jira.js';
+import { normalizeIssue } from '../src/lib/jira.mjs';
 
 function rawIssue(overrides = {}) {
   return {
